@@ -3,20 +3,21 @@ import { StyleSheet, Text, View } from "react-native";
 export default function HomeScreen() {
     return (
         <View style={styles.container}>
-            <Text style={styles.header}>Hello Here!</Text>
+            <Text style={styles.title}>Home</Text>
         </View>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
     container: {
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center'
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#fff",
     },
-    header: {
-        color: "red",
+    title: {
         fontSize: 24,
-        fontWeight: '500'
-    }
-})
+        fontWeight: "600",
+        color: "#333",
+    },
+});
