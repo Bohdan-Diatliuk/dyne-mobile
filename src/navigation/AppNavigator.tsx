@@ -2,6 +2,8 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Text } from "react-native";
 import HomeScreen from "../screens/HomeScreen";
+import CreatePostScreen from "../screens/CreatePostScreen";
+import UserProfileScreen from "../screens/UserProfileScreen";
 import ExploreScreen from "../screens/ExploreScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import { RootTabParamList, HomeStackParamList } from "./types";
@@ -12,7 +14,9 @@ const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 function HomeStackNavigator() {
     return (
         <HomeStack.Navigator>
-            <HomeStack.Screen name="Home" component={HomeScreen} />
+            <HomeStack.Screen name="Home" component={HomeScreen} options={{ title: "Feed" }} />
+            <HomeStack.Screen name="CreatePost" component={CreatePostScreen} options={{ title: "New Post" }} />
+            <HomeStack.Screen name="UserProfile" component={UserProfileScreen} options={{ title: "Profile" }} />
         </HomeStack.Navigator>
     );
 }
