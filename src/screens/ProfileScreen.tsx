@@ -1,5 +1,8 @@
-import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as ImagePicker from "expo-image-picker";
+import { useEffect, useState } from "react";
 import {
+    Alert,
     Image,
     ScrollView,
     StyleSheet,
@@ -9,18 +12,54 @@ import {
     View,
 } from "react-native";
 
+const PLACEHOLDER = "https://ui-avatars.com/api/?name=User&size=128&background=6C63FF&color=fff";
+const STORAGE_KEY = "user_profile";
+
 export default function ProfileScreen() {
     const [nick, setNick] = useState("");
     const [bio, setBio] = useState("");
+    const [photo, setPhoto] = useState<string | null>(null);
+
+    useEffect(() => {
+        AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            setNick(saved.nick ?? "");
+            setBio(saved.bio ?? "");
+            setPhoto(saved.photo ?? null);
+        });
+    }, []);
+
+    async function pickImage() {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== "granted") {
+            Alert.alert("Permission required", "Allow access to your photo library to change the avatar.");
+            return;
+        }
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: "images",
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 0.8,
+        });
+        if (!result.canceled) {
+            setPhoto(result.assets[0].uri);
+        }
+    }
+
+    async function save() {
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ nick, bio, photo }));
+        Alert.alert("Saved", "Profile updated successfully.");
+    }
 
     return (
         <ScrollView contentContainerStyle={styles.container}>
             <View style={styles.avatarWrapper}>
                 <Image
-                    source={{ uri: "https://ui-avatars.com/api/?name=User&size=128&background=6C63FF&color=fff" }}
+                    source={{ uri: photo ?? PLACEHOLDER }}
                     style={styles.avatar}
                 />
-                <TouchableOpacity style={styles.avatarButton}>
+                <TouchableOpacity style={styles.avatarButton} onPress={pickImage}>
                     <Text style={styles.avatarButtonText}>Change photo</Text>
                 </TouchableOpacity>
             </View>
@@ -49,7 +88,7 @@ export default function ProfileScreen() {
                 />
             </View>
 
-            <TouchableOpacity style={styles.saveButton}>
+            <TouchableOpacity style={styles.saveButton} onPress={save}>
                 <Text style={styles.saveButtonText}>Save</Text>
             </TouchableOpacity>
         </ScrollView>
