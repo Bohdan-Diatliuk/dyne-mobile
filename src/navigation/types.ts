@@ -2,6 +2,8 @@ export type RootTabParamList = {
     HomeTab: undefined;
     ExploreTab: undefined;
     ProfileTab: undefined;
+    MessagesTab: undefined;
+    UsersTab: undefined;
 };
 
 export type HomeStackParamList = {
