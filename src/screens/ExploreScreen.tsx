@@ -10,6 +10,8 @@ import {
     View,
 } from "react-native";
 import MapView, { Marker, Region } from "react-native-maps";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "../context/ThemeContext";
 
 const DEFAULT_REGION: Region = {
     latitude: 10.4501,
@@ -19,6 +21,7 @@ const DEFAULT_REGION: Region = {
 };
 
 export default function ExploreScreen() {
+    const { colors } = useTheme();
     const mapRef = useRef<MapView>(null);
     const [region, setRegion] = useState<Region>(DEFAULT_REGION);
     const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -75,7 +78,7 @@ export default function ExploreScreen() {
     }
 
     return (
-        <View style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={["top"]}>
             <MapView
                 ref={mapRef}
                 style={styles.map}
@@ -88,21 +91,21 @@ export default function ExploreScreen() {
                     <Marker coordinate={userLocation} title="You are here" />
                 )}
                 {searchMarker && (
-                    <Marker coordinate={searchMarker} title={searchMarker.title} pinColor="#6C63FF" />
+                    <Marker coordinate={searchMarker} title={searchMarker.title} pinColor={colors.accent} />
                 )}
             </MapView>
 
-            <View style={styles.searchBar}>
+            <View style={[styles.searchBar, { backgroundColor: colors.card }]}>
                 <TextInput
-                    style={styles.searchInput}
+                    style={[styles.searchInput, { color: colors.text }]}
                     placeholder="Search place..."
-                    placeholderTextColor="#aaa"
+                    placeholderTextColor={colors.muted}
                     value={query}
                     onChangeText={setQuery}
                     onSubmitEditing={searchPlace}
                     returnKeyType="search"
                 />
-                <TouchableOpacity style={styles.searchButton} onPress={searchPlace} disabled={searching}>
+                <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.accent }]} onPress={searchPlace} disabled={searching}>
                     {searching
                         ? <ActivityIndicator color="#fff" size="small" />
                         : <Text style={styles.searchButtonText}>Go</Text>
@@ -110,20 +113,20 @@ export default function ExploreScreen() {
                 </TouchableOpacity>
             </View>
 
-            <View style={styles.zoomButtons}>
+            <View style={[styles.zoomButtons, { backgroundColor: colors.card }]}>
                 <TouchableOpacity style={styles.zoomButton} onPress={() => zoom(0.5)}>
-                    <Text style={styles.zoomText}>+</Text>
+                    <Text style={[styles.zoomText, { color: colors.accent }]}>+</Text>
                 </TouchableOpacity>
-                <View style={styles.zoomDivider} />
+                <View style={[styles.zoomDivider, { backgroundColor: colors.border }]} />
                 <TouchableOpacity style={styles.zoomButton} onPress={() => zoom(2)}>
-                    <Text style={styles.zoomText}>−</Text>
+                    <Text style={[styles.zoomText, { color: colors.accent }]}>−</Text>
                 </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.locateButton} onPress={locateUser}>
-                <Text style={styles.locateIcon}>◎</Text>
+            <TouchableOpacity style={[styles.locateButton, { backgroundColor: colors.card }]} onPress={locateUser}>
+                <Text style={[styles.locateIcon, { color: colors.accent }]}>◎</Text>
             </TouchableOpacity>
-        </View>
+        </SafeAreaView>
     );
 }
 
@@ -136,11 +139,10 @@ const styles = StyleSheet.create({
     },
     searchBar: {
         position: "absolute",
-        top: 56,
+        top: 76,
         left: 16,
         right: 16,
         flexDirection: "row",
-        backgroundColor: "#fff",
         borderRadius: 14,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
@@ -154,10 +156,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         paddingVertical: 12,
         fontSize: 15,
-        color: "#333",
     },
     searchButton: {
-        backgroundColor: "#6C63FF",
         paddingHorizontal: 18,
         alignItems: "center",
         justifyContent: "center",
@@ -172,7 +172,6 @@ const styles = StyleSheet.create({
         bottom: 96,
         right: 20,
         borderRadius: 14,
-        backgroundColor: "#fff",
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
@@ -188,12 +187,10 @@ const styles = StyleSheet.create({
     },
     zoomText: {
         fontSize: 24,
-        color: "#6C63FF",
         fontWeight: "400",
     },
     zoomDivider: {
         height: 1,
-        backgroundColor: "#E0E0E0",
         marginHorizontal: 8,
     },
     locateButton: {
@@ -203,7 +200,6 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: "#fff",
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#000",
@@ -214,6 +210,5 @@ const styles = StyleSheet.create({
     },
     locateIcon: {
         fontSize: 24,
-        color: "#6C63FF",
     },
 });

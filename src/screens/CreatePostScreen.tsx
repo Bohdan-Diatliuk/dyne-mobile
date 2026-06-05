@@ -14,6 +14,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 import { HomeStackParamList, Post } from "../navigation/types";
 
 const POSTS_KEY = "user_posts";
@@ -21,6 +22,7 @@ const POSTS_KEY = "user_posts";
 type Props = NativeStackScreenProps<HomeStackParamList, "CreatePost">;
 
 export default function CreatePostScreen({ navigation }: Props) {
+    const { colors } = useTheme();
     const [text, setText] = useState("");
     const [image, setImage] = useState<string | null>(null);
 
@@ -58,12 +60,12 @@ export default function CreatePostScreen({ navigation }: Props) {
     }
 
     return (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <KeyboardAvoidingView style={[{ flex: 1 }, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+            <ScrollView contentContainerStyle={[styles.container, { backgroundColor: colors.background }]} keyboardShouldPersistTaps="handled">
                 <TextInput
-                    style={styles.textInput}
+                    style={[styles.textInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.input }]}
                     placeholder="What's on your mind?"
-                    placeholderTextColor="#aaa"
+                    placeholderTextColor={colors.muted}
                     value={text}
                     onChangeText={setText}
                     multiline
@@ -79,11 +81,11 @@ export default function CreatePostScreen({ navigation }: Props) {
                     </View>
                 )}
 
-                <TouchableOpacity style={styles.photoButton} onPress={pickImage}>
-                    <Text style={styles.photoButtonText}>📷  Add photo</Text>
+                <TouchableOpacity style={[styles.photoButton, { borderColor: colors.border }]} onPress={pickImage}>
+                    <Text style={[styles.photoButtonText, { color: colors.subtext }]}>📷  Add photo</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.submitButton} onPress={submit}>
+                <TouchableOpacity style={[styles.submitButton, { backgroundColor: colors.accent }]} onPress={submit}>
                     <Text style={styles.submitButtonText}>Post</Text>
                 </TouchableOpacity>
             </ScrollView>
@@ -95,19 +97,15 @@ const styles = StyleSheet.create({
     container: {
         flexGrow: 1,
         padding: 20,
-        backgroundColor: "#fff",
         gap: 16,
     },
     textInput: {
         fontSize: 16,
-        color: "#333",
         minHeight: 120,
         textAlignVertical: "top",
         borderWidth: 1,
-        borderColor: "#E0E0E0",
         borderRadius: 14,
         padding: 14,
-        backgroundColor: "#FAFAFA",
     },
     imagePreviewWrapper: {
         position: "relative",
@@ -138,15 +136,12 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: "#E0E0E0",
         alignItems: "center",
     },
     photoButtonText: {
         fontSize: 15,
-        color: "#555",
     },
     submitButton: {
-        backgroundColor: "#6C63FF",
         paddingVertical: 14,
         borderRadius: 14,
         alignItems: "center",

@@ -10,6 +10,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 import { useProfile } from "../hooks/useProfile";
 import { HomeStackParamList, Post } from "../navigation/types";
 
@@ -20,12 +21,13 @@ const GRID_ITEM_SIZE = (SCREEN_WIDTH - 4) / 3;
 type Props = NativeStackScreenProps<HomeStackParamList, "UserProfile">;
 
 function GridItem({ post }: { post: Post }) {
+    const { colors } = useTheme();
     if (post.image) {
         return <Image source={{ uri: post.image }} style={styles.gridImage} />;
     }
     return (
-        <View style={[styles.gridImage, styles.gridTextCard]}>
-            <Text style={styles.gridText} numberOfLines={4}>{post.text}</Text>
+        <View style={[styles.gridImage, styles.gridTextCard, { backgroundColor: colors.card }]}>
+            <Text style={[styles.gridText, { color: colors.accent }]} numberOfLines={4}>{post.text}</Text>
         </View>
     );
 }
@@ -36,23 +38,25 @@ function ProfileHeader({ nick, bio, avatarUri, postCount }: {
     avatarUri: string;
     postCount: number;
 }) {
+    const { colors } = useTheme();
     return (
         <View style={styles.header}>
             <Image source={{ uri: avatarUri }} style={styles.avatar} />
             <View style={styles.stats}>
                 <View style={styles.statItem}>
-                    <Text style={styles.statNumber}>{postCount}</Text>
-                    <Text style={styles.statLabel}>Posts</Text>
+                    <Text style={[styles.statNumber, { color: colors.text }]}>{postCount}</Text>
+                    <Text style={[styles.statLabel, { color: colors.muted }]}>Posts</Text>
                 </View>
             </View>
-            <Text style={styles.nick}>{nick || "User"}</Text>
-            {bio ? <Text style={styles.bio}>{bio}</Text> : null}
-            <View style={styles.divider} />
+            <Text style={[styles.nick, { color: colors.text }]}>{nick || "User"}</Text>
+            {bio ? <Text style={[styles.bio, { color: colors.subtext }]}>{bio}</Text> : null}
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
         </View>
     );
 }
 
 export default function UserProfileScreen({}: Props) {
+    const { colors } = useTheme();
     const { profile, avatarUri } = useProfile();
     const [posts, setPosts] = useState<Post[]>([]);
 
@@ -80,10 +84,11 @@ export default function UserProfileScreen({}: Props) {
             renderItem={({ item }) => <GridItem post={item} />}
             ItemSeparatorComponent={() => <View style={{ height: 2 }} />}
             columnWrapperStyle={styles.row}
-            contentContainerStyle={styles.container}
+            contentContainerStyle={[styles.container, { backgroundColor: colors.background }]}
+            style={{ backgroundColor: colors.background }}
             ListEmptyComponent={
                 <View style={styles.empty}>
-                    <Text style={styles.emptyText}>No posts yet.</Text>
+                    <Text style={[styles.emptyText, { color: colors.muted }]}>No posts yet.</Text>
                 </View>
             }
         />
@@ -92,7 +97,6 @@ export default function UserProfileScreen({}: Props) {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: "#fff",
         flexGrow: 1,
     },
     header: {
@@ -119,27 +123,22 @@ const styles = StyleSheet.create({
     statNumber: {
         fontSize: 18,
         fontWeight: "700",
-        color: "#333",
     },
     statLabel: {
         fontSize: 12,
-        color: "#888",
     },
     nick: {
         fontSize: 15,
         fontWeight: "700",
-        color: "#333",
         marginBottom: 4,
     },
     bio: {
         fontSize: 14,
-        color: "#555",
         lineHeight: 20,
         marginBottom: 8,
     },
     divider: {
         height: 1,
-        backgroundColor: "#F0F0F0",
         marginTop: 12,
     },
     row: {
@@ -150,13 +149,11 @@ const styles = StyleSheet.create({
         height: GRID_ITEM_SIZE,
     },
     gridTextCard: {
-        backgroundColor: "#F0EEFF",
         justifyContent: "center",
         padding: 8,
     },
     gridText: {
         fontSize: 11,
-        color: "#6C63FF",
         lineHeight: 16,
     },
     empty: {
@@ -165,6 +162,5 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         fontSize: 14,
-        color: "#aaa",
     },
 });

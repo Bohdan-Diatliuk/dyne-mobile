@@ -6,16 +6,19 @@ import {
     Image,
     ScrollView,
     StyleSheet,
+    Switch,
     Text,
     TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 
 const PLACEHOLDER = "https://ui-avatars.com/api/?name=User&size=128&background=6C63FF&color=fff";
 const STORAGE_KEY = "user_profile";
 
 export default function ProfileScreen() {
+    const { theme, colors, toggleTheme } = useTheme();
     const [nick, setNick] = useState("");
     const [bio, setBio] = useState("");
     const [photo, setPhoto] = useState<string | null>(null);
@@ -53,33 +56,33 @@ export default function ProfileScreen() {
     }
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
+        <ScrollView contentContainerStyle={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.avatarWrapper}>
                 <Image
                     source={{ uri: photo ?? PLACEHOLDER }}
                     style={styles.avatar}
                 />
-                <TouchableOpacity style={styles.avatarButton} onPress={pickImage}>
-                    <Text style={styles.avatarButtonText}>Change photo</Text>
+                <TouchableOpacity style={[styles.avatarButton, { borderColor: colors.accent }]} onPress={pickImage}>
+                    <Text style={[styles.avatarButtonText, { color: colors.accent }]}>Change photo</Text>
                 </TouchableOpacity>
             </View>
 
             <View style={styles.form}>
-                <Text style={styles.label}>Nickname</Text>
+                <Text style={[styles.label, { color: colors.subtext }]}>Nickname</Text>
                 <TextInput
-                    style={styles.input}
+                    style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.input }]}
                     placeholder="@username"
-                    placeholderTextColor="#aaa"
+                    placeholderTextColor={colors.muted}
                     value={nick}
                     onChangeText={setNick}
                     autoCapitalize="none"
                 />
 
-                <Text style={styles.label}>About me</Text>
+                <Text style={[styles.label, { color: colors.subtext }]}>About me</Text>
                 <TextInput
-                    style={[styles.input, styles.textarea]}
+                    style={[styles.input, styles.textarea, { color: colors.text, borderColor: colors.border, backgroundColor: colors.input }]}
                     placeholder="Tell something about yourself..."
-                    placeholderTextColor="#aaa"
+                    placeholderTextColor={colors.muted}
                     value={bio}
                     onChangeText={setBio}
                     multiline
@@ -88,8 +91,20 @@ export default function ProfileScreen() {
                 />
             </View>
 
-            <TouchableOpacity style={styles.saveButton} onPress={save}>
-                <Text style={styles.saveButtonText}>Save</Text>
+            <View style={[styles.themeRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
+                <Text style={[styles.themeLabel, { color: colors.text }]}>
+                    {theme === "dark" ? "Dark mode" : "Light mode"}
+                </Text>
+                <Switch
+                    value={theme === "dark"}
+                    onValueChange={toggleTheme}
+                    trackColor={{ false: colors.border, true: colors.accent }}
+                    thumbColor={colors.background}
+                />
+            </View>
+
+            <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.accent }]} onPress={save}>
+                <Text style={[styles.saveButtonText, { color: colors.background }]}>Save</Text>
             </TouchableOpacity>
         </ScrollView>
     );
@@ -99,9 +114,8 @@ const styles = StyleSheet.create({
     container: {
         flexGrow: 1,
         alignItems: "center",
-        paddingVertical: 55,
+        paddingTop: 55,
         paddingHorizontal: 24,
-        backgroundColor: "#fff",
     },
     avatarWrapper: {
         alignItems: "center",
@@ -118,10 +132,10 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: "#6C63FF",
+        borderColor: "#121212",
     },
     avatarButtonText: {
-        color: "#6C63FF",
+        color: "#121212",
         fontSize: 13,
         fontWeight: "500",
     },
@@ -150,10 +164,25 @@ const styles = StyleSheet.create({
         height: 100,
         paddingTop: 12,
     },
-    saveButton: {
-        marginTop: 32,
+    themeRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
         width: "100%",
-        backgroundColor: "#6C63FF",
+        marginTop: 28,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        borderWidth: 1,
+    },
+    themeLabel: {
+        fontSize: 15,
+        fontWeight: "500",
+    },
+    saveButton: {
+        marginTop: 16,
+        width: "100%",
+        backgroundColor: "#121212",
         paddingVertical: 14,
         borderRadius: 14,
         alignItems: "center",
